@@ -3,6 +3,7 @@ import MarketManager from './modules/marketManager.js';
 import FavoritesManager from './modules/favoritesManager.js';
 import RoutePlanner from './modules/routePlanner.js';
 import UIModule from './modules/uiModule.js';
+import Toast from './modules/toast.js';
 
 class IndieMarketApp {
     constructor() {
@@ -10,6 +11,7 @@ class IndieMarketApp {
         this.marketManager = new MarketManager();
         this.favoritesManager = new FavoritesManager();
         this.routePlanner = new RoutePlanner(this.marketManager);
+        this.toast = new Toast();
         this.uiModule = null;
     }
 
@@ -23,7 +25,8 @@ class IndieMarketApp {
             this.mapModule,
             this.marketManager,
             this.favoritesManager,
-            this.routePlanner
+            this.routePlanner,
+            this.toast
         );
         
         this.uiModule.init();
