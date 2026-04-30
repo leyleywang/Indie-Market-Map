@@ -311,6 +311,12 @@ class UIModule {
         const favoriteIds = this.favorites.getFavorites();
         
         if (favoriteIds.length === 0) {
+            if (this.currentRoute && this.currentRoute.length > 0) {
+                this.map.clearRoute();
+                this.currentRoute = null;
+                this.toast.info('收藏已清空，打卡路线已移除');
+            }
+            
             this.elements.favoritesList.innerHTML = `
                 <div class="empty-state">
                     <div class="empty-state-icon">💝</div>
@@ -429,8 +435,14 @@ class UIModule {
 
         markets.forEach((market, index) => {
             const category = this.marketManager.getCategoryInfo(market.category);
+            const isFirst = index === 0;
+            const isLast = index === markets.length - 1;
             html += `
-                <div class="route-step">
+                <div class="route-step" data-first="${isFirst}" data-last="${isLast}">
+                    <div class="route-step-indicator">
+                        <div class="route-step-dot"></div>
+                        ${!isLast ? '<div class="route-step-line"></div>' : ''}
+                    </div>
                     <div class="route-step-number">${index + 1}</div>
                     <div class="route-step-info">
                         <div class="route-step-name">${market.name}</div>
