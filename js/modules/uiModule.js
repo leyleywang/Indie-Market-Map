@@ -1,12 +1,14 @@
 class UIModule {
-    constructor(mapModule, marketManager, favoritesManager, routePlanner) {
+    constructor(mapModule, marketManager, favoritesManager, routePlanner, toast) {
         this.map = mapModule;
         this.marketManager = marketManager;
         this.favorites = favoritesManager;
         this.routePlanner = routePlanner;
+        this.toast = toast;
         this.currentCategory = 'all';
         this.currentMarket = null;
         this.selectedLocation = null;
+        this.currentRoute = null;
         this.elements = {};
     }
 
@@ -270,7 +272,7 @@ class UIModule {
 
     handleAddMarket() {
         if (!this.selectedLocation) {
-            alert('请在地图上点击选择市集位置');
+            this.toast.warning('请在地图上点击选择市集位置');
             return;
         }
 
@@ -285,7 +287,7 @@ class UIModule {
         };
 
         if (!marketData.name || !marketData.category || !marketData.address) {
-            alert('请填写必填项');
+            this.toast.warning('请填写必填项');
             return;
         }
 
@@ -296,6 +298,7 @@ class UIModule {
         
         this.setCategory('all');
         this.map.showMarket(newMarket);
+        this.toast.success('市集添加成功！');
     }
 
     openFavoritesModal() {
@@ -360,10 +363,25 @@ class UIModule {
             btn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 const marketId = btn.dataset.id;
+                const market = this.marketManager.getMarketById(marketId);
+                
                 this.favorites.removeFavorite(marketId);
+                
+                const wasInRoute = this.routePlanner.selectedForRoute.includes(marketId);
                 this.routePlanner.selectedForRoute = this.routePlanner.selectedForRoute.filter(id => id !== marketId);
+                
+                if (wasInRoute && this.currentRoute) {
+                    const marketInRoute = this.currentRoute.some(m => m.id === marketId);
+                    if (marketInRoute) {
+                        this.map.clearRoute();
+                        this.currentRoute = null;
+                        this.toast.info('由于市集已移除，打卡路线已清空');
+                    }
+                }
+                
                 this.renderFavoritesList();
                 this.renderMarketList();
+                this.toast.success(`已取消收藏「${market?.name || '市集'}」`);
             });
         });
     }
@@ -372,7 +390,7 @@ class UIModule {
         const selectedMarkets = this.routePlanner.getSelectedMarkets();
         
         if (selectedMarkets.length === 0) {
-            alert('请先选择要加入路线的市集');
+            this.toast.warning('请先选择要加入路线的市集');
             return;
         }
 
@@ -433,7 +451,7 @@ class UIModule {
         const selectedForRoute = this.routePlanner.getSelectedForRoute();
         
         if (selectedForRoute.length === 0) {
-            alert('请先在"我的收藏"中选择要加入路线的市集');
+            this.toast.warning('请先在"我的收藏"中选择要加入路线的市集');
             return;
         }
 
